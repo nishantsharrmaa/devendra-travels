@@ -41,12 +41,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  const blogRoutes: MetadataRoute.Sitemap = blogPosts.map((post) => ({
+  const blogRoutes: MetadataRoute.Sitemap = blogPosts.filter((post) => !post.noIndex).map((post) => ({
     url: `${SITE_URL}/blog/${post.slug}`,
     lastModified: new Date(post.updatedAt || post.publishedAt),
     changeFrequency: 'monthly',
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...blogRoutes];
+  const categories = Array.from(new Set(blogPosts.map((post) => post.category)));
+  const categoryRoutes: MetadataRoute.Sitemap = categories.map((category) => ({
+    url: `${SITE_URL}/blog/category/${encodeURIComponent(category.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))}`,
+    lastModified: currentDate,
+    changeFrequency: 'weekly',
+    priority: 0.5,
+  }));
+
+  return [...staticRoutes, ...blogRoutes, ...categoryRoutes];
 }

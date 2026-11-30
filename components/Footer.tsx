@@ -4,10 +4,10 @@ import { CONTACT_INFO } from "@/lib/config";
 export default function Footer() {
   return (
     <footer className="bg-earth-900 text-white">
-      <div className="max-w-7xl mx-auto px-6 py-16">
-        <div className="grid md:grid-cols-4 gap-12 mb-12">
+      <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-14 lg:py-16">
+        <div className="mb-10 grid grid-cols-1 gap-10 sm:grid-cols-2 sm:gap-8 lg:mb-12 lg:grid-cols-4 lg:gap-12">
           {/* Brand */}
-          <div className="md:col-span-2">
+          <div className="sm:col-span-2 lg:col-span-2">
             <div className="flex items-center gap-3 mb-5">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-saffron-500 to-saffron-700 flex items-center justify-center text-white font-display font-bold text-lg">
                 DS
@@ -126,11 +126,11 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="font-body text-earth-400 text-sm">
+        <div className="flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:gap-4 sm:pt-8">
+          <p className="font-body text-xs text-earth-400 sm:text-sm">
             © {new Date().getFullYear()} Devendra Sharma Tour & Travels. All rights reserved.
           </p>
-          <p className="font-body text-earth-500 text-xs">
+          <p className="font-body text-xs text-earth-500">
             Made with ❤️ for travellers across India
           </p>
         </div>

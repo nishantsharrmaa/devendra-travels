@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import CallToAction from "@/components/CallToAction";
 import Link from "next/link";
 import { SITE_URL } from '@/lib/config';
+import TourPackageBrowser, { type TourPackage } from "./TourPackageBrowser";
 
 export const metadata: Metadata = {
   title: 'All Tour Packages - Taj Mahal, Himalayas, Rajasthan & Kerala',
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
   },
 };
 
-const tours = [
+const tours: TourPackage[] = [
   // ── Day Trips ─────────────────────────────────────────────────────────────
   {
     id: 1,
@@ -314,57 +315,9 @@ export default function ToursPage() {
         </div>
       </section>
 
-      {/* Tours Grid */}
-      <section className="py-24 bg-cream">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {tours.map((tour) => (
-              <div
-                key={tour.id}
-                className="bg-white rounded-3xl overflow-hidden shadow-md card-hover border border-earth-100"
-              >
-                {/* Card Top */}
-                <div className="bg-gradient-to-br from-earth-700 to-earth-900 p-8 relative">
-                  <span
-                    className={`absolute top-4 right-4 ${tour.tagColor} text-white text-xs font-body font-semibold px-3 py-1 rounded-full`}
-                  >
-                    {tour.tag}
-                  </span>
-                  <div className="text-6xl mb-4">{tour.emoji}</div>
-                  <h3 className="font-display text-2xl font-bold text-white mb-1">{tour.title}</h3>
-                  <p className="text-earth-300 font-body text-sm">{tour.locations}</p>
-                </div>
-
-                {/* Card Body */}
-                <div className="p-7">
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="font-body text-earth-600 text-sm flex items-center gap-1">
-                      🗓️ {tour.duration}
-                    </span>
-                  </div>
-
-                  <p className="font-body text-earth-700 text-sm leading-relaxed mb-5">
-                    {tour.desc}
-                  </p>
-
-                  <ul className="space-y-2 mb-6">
-                    {tour.highlights.map((h) => (
-                      <li key={h} className="flex items-center gap-2 text-sm font-body text-earth-800">
-                        <span className="text-saffron-500 font-bold">✓</span> {h}
-                      </li>
-                    ))}
-                  </ul>
-
-                  <Link
-                    href="/contact"
-                    className="block w-full text-center bg-gradient-to-r from-saffron-500 to-saffron-700 text-white font-body font-semibold py-3 rounded-xl hover:from-saffron-600 hover:to-saffron-800 transition-all duration-300 shadow-md"
-                  >
-                    Enquire Now
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
+      <section className="bg-cream py-16 sm:py-20 lg:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <TourPackageBrowser tours={tours} />
         </div>
       </section>
 

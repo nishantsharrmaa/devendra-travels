@@ -1,4 +1,4 @@
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://devendratravels.com';
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.devendratravels.in';
 
 export const CONTACT_INFO = {
   phone: "+91 9897788965",

@@ -14,6 +14,26 @@ interface Props {
   };
 }
 
+function addHeadingIds(html: string): { html: string; headings: { id: string; text: string; level: number }[] } {
+  const headings: { id: string; text: string; level: number }[] = [];
+  const usedIds = new Set<string>();
+  const withIds = html.replace(/<(h2|h3)(\s[^>]*)?>([\s\S]*?)<\/\1>/gi, (_match, tag: string, attributes: string | undefined, inner: string) => {
+    const text = inner.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').trim();
+    const baseId = text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'section';
+    let id = baseId;
+    let suffix = 2;
+    while (usedIds.has(id)) {
+      id = `${baseId}-${suffix}`;
+      suffix += 1;
+    }
+    usedIds.add(id);
+    headings.push({ id, text, level: tag.toLowerCase() === 'h2' ? 2 : 3 });
+    const cleanAttributes = (attributes || '').replace(/\s+id=(["']).*?\1/gi, '');
+    return `<${tag}${cleanAttributes} id="${id}">${inner}</${tag}>`;
+  });
+  return { html: withIds, headings };
+}
+
 export async function generateStaticParams() {
   const posts = await getBlogPosts();
   return posts.map((post) => ({ slug: post.slug }));
@@ -32,13 +52,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const postUrl = `${SITE_URL}/blog/${post.slug}`;
 
   return {
-    title: post.title,
-    description: post.excerpt,
+    title: post.seoTitle || post.title,
+    description: post.metaDescription || post.excerpt,
     keywords: post.keywords.join(', '),
     authors: [{ name: post.author.name }],
+    robots: post.noIndex ? { index: false, follow: true } : undefined,
     openGraph: {
-      title: post.title,
-      description: post.excerpt,
+      title: post.seoTitle || post.title,
+      description: post.metaDescription || post.excerpt,
       url: postUrl,
       type: 'article',
       publishedTime: post.publishedAt,
@@ -55,12 +76,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
-      title: post.title,
-      description: post.excerpt,
+      title: post.seoTitle || post.title,
+      description: post.metaDescription || post.excerpt,
       ...(post.image ? { images: [post.image] } : {}),
     },
     alternates: {
-      canonical: `/blog/${post.slug}`,
+      canonical: post.canonicalUrl || `/blog/${post.slug}`,
     },
   };
 }
@@ -74,6 +95,7 @@ export default async function BlogPostPage({ params }: Props) {
   }
 
   const postUrl = `${SITE_URL}/blog/${post.slug}`;
+  const formattedContent = post.contentHtml ? addHeadingIds(post.contentHtml) : null;
 
   // Schema 1: BlogPosting / Article Schema
   const articleSchema = {
@@ -129,16 +151,20 @@ export default async function BlogPostPage({ params }: Props) {
       },
     ],
   };
+  const relatedPosts = posts
+    .filter((candidate) => candidate.slug !== post.slug && candidate.category === post.category)
+    .slice(0, 3);
+  const serializeSchema = (schema: object) => JSON.stringify(schema).replace(/</g, '\\u003c');
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeSchema(articleSchema) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeSchema(breadcrumbSchema) }}
       />
 
       {/* Header & Breadcrumb */}
@@ -175,23 +201,38 @@ export default async function BlogPostPage({ params }: Props) {
       {/* Content Body */}
       <section className="py-20 bg-cream">
         <div className="max-w-4xl mx-auto px-6">
-          <div className="bg-white rounded-3xl p-8 md:p-14 shadow-xl border border-earth-100">
+          <article className="bg-white rounded-3xl p-8 md:p-14 shadow-xl border border-earth-100">
             {post.image && (
               <Image
                 src={post.image}
-                alt={post.title}
+                alt={post.imageAlt || post.title}
                 width={1200}
                 height={675}
                 unoptimized
+                priority
                 className="mb-10 h-auto max-h-[28rem] w-full rounded-2xl object-cover"
               />
             )}
 
-            {post.contentHtml ? (
+            {formattedContent ? (
+              <>
+              {formattedContent.headings.length > 1 && (
+                <nav aria-label="Table of contents" className="mb-10 rounded-2xl border border-earth-100 bg-earth-50 p-6">
+                  <h2 className="mb-3 font-display text-lg font-bold text-earth-900">In this guide</h2>
+                  <ol className="space-y-2 text-sm text-earth-700">
+                    {formattedContent.headings.map((heading) => (
+                      <li key={heading.id} className={heading.level === 3 ? 'ml-4' : ''}>
+                        <a href={`#${heading.id}`} className="hover:text-saffron-700 hover:underline">{heading.text}</a>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
+              )}
               <div
-                className="wordpress-content"
-                dangerouslySetInnerHTML={{ __html: post.contentHtml }}
+                className="blog-content"
+                dangerouslySetInnerHTML={{ __html: formattedContent.html }}
               />
+              </>
             ) : (
               <>
                 <p className="font-body text-earth-800 text-xl leading-relaxed mb-10 font-medium border-l-4 border-saffron-500 pl-6 italic">
@@ -260,6 +301,12 @@ export default async function BlogPostPage({ params }: Props) {
               </p>
               <div className="flex flex-wrap items-center justify-center gap-4">
                 <Link
+                  href="/tours"
+                  className="bg-white text-saffron-700 hover:bg-earth-100 font-body font-bold px-6 py-3 rounded-xl transition shadow text-sm"
+                >
+                  Explore Tour Packages
+                </Link>
+                <Link
                   href="/contact"
                   className="bg-white text-saffron-700 hover:bg-earth-100 font-body font-bold px-6 py-3 rounded-xl transition shadow text-sm"
                 >
@@ -275,7 +322,19 @@ export default async function BlogPostPage({ params }: Props) {
                 </a>
               </div>
             </div>
-          </div>
+          </article>
+          {relatedPosts.length > 0 && (
+            <section aria-labelledby="related-posts" className="mt-10">
+              <h2 id="related-posts" className="mb-5 text-2xl font-bold text-earth-900">Related travel guides</h2>
+              <div className="grid gap-4 sm:grid-cols-3">
+                {relatedPosts.map((related) => (
+                  <Link key={related.slug} href={`/blog/${related.slug}`} className="rounded-2xl border border-earth-100 bg-white p-5 font-semibold text-earth-900 hover:border-saffron-300 hover:text-saffron-700">
+                    {related.title}
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       </section>
 

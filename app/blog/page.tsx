@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { SITE_URL } from '@/lib/config';
 import { getBlogPosts } from '@/lib/get-blog-posts';
 import CallToAction from '@/components/CallToAction';
+import { slugify } from '@/lib/slug';
 
 export const revalidate = 300;
 
@@ -22,8 +23,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function BlogListingPage() {
+interface BlogListingProps {
+  searchParams: { page?: string };
+}
+
+export default async function BlogListingPage({ searchParams }: BlogListingProps) {
   const blogPosts = await getBlogPosts();
+  const pageSize = 9;
+  const requestedPage = Math.max(1, Number(searchParams.page) || 1);
+  const pageCount = Math.max(1, Math.ceil(blogPosts.length / pageSize));
+  const page = Math.min(requestedPage, pageCount);
+  const visiblePosts = blogPosts.slice((page - 1) * pageSize, page * pageSize);
+  const categories = Array.from(new Set(blogPosts.map((post) => post.category)));
   const blogSchema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
@@ -70,8 +81,21 @@ export default async function BlogListingPage() {
       {/* Blog Cards Grid */}
       <section className="py-20 bg-cream">
         <div className="max-w-6xl mx-auto px-6">
+          {categories.length > 0 && (
+            <nav aria-label="Blog categories" className="mb-8 flex flex-wrap gap-2">
+              {categories.map((category) => (
+                <Link key={category} href={`/blog/category/${slugify(category)}`} className="rounded-full border border-earth-200 bg-white px-4 py-2 text-sm font-semibold text-earth-700 hover:border-saffron-400 hover:text-saffron-700">
+                  {category}
+                </Link>
+              ))}
+            </nav>
+          )}
           <div className="grid md:grid-cols-3 gap-8">
-            {blogPosts.map((post) => (
+            {visiblePosts.length === 0 ? (
+              <p className="col-span-full rounded-2xl bg-white p-10 text-center text-earth-600">
+                New travel guides are on the way. Please check back soon.
+              </p>
+            ) : visiblePosts.map((post) => (
               <article
                 key={post.slug}
                 className="bg-white rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col group border border-earth-100"
@@ -79,7 +103,7 @@ export default async function BlogListingPage() {
                 {post.image && (
                   <Image
                     src={post.image}
-                    alt={post.title}
+                    alt={post.imageAlt || post.title}
                     width={1200}
                     height={675}
                     unoptimized
@@ -127,6 +151,13 @@ export default async function BlogListingPage() {
                       Read Article &rarr;
                     </Link>
                   </div>
+                  {pageCount > 1 && (
+                    <nav aria-label="Blog pagination" className="mt-10 flex items-center justify-between">
+                      {page > 1 ? <Link href={`/blog?page=${page - 1}`} rel="prev" className="font-semibold text-saffron-700 hover:underline">← Newer posts</Link> : <span />}
+                      <span className="text-sm text-earth-600">Page {page} of {pageCount}</span>
+                      {page < pageCount ? <Link href={`/blog?page=${page + 1}`} rel="next" className="font-semibold text-saffron-700 hover:underline">Older posts →</Link> : <span />}
+                    </nav>
+                  )}
                 </div>
               </article>
             ))}

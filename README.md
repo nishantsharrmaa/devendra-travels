@@ -40,15 +40,43 @@ npm run build
 npm start
 ```
 
-## ✍️ Publishing blog posts with WordPress
+## ✍️ Blog dashboard
 
-Set `WORDPRESS_API_URL` in the deployment environment to your public WordPress REST API base URL, for example:
+The site includes a MongoDB-backed blog dashboard at `/admin/login`. Admins and editors can write posts, save drafts, publish immediately, schedule posts in India Standard Time, add SEO details, and upload images to Cloudinary. Published posts appear on `/blog`; scheduled posts become public automatically when their publication time arrives.
 
-```env
-WORDPRESS_API_URL=https://your-wordpress-site.com/wp-json/wp/v2
-```
+### Configure the dashboard
 
-Publish posts in WordPress as usual and set a featured image for each post. The site reads published posts, categories, author names, post content, and featured images through the WordPress REST API. Updates can take up to five minutes to appear. If the API is unavailable, the site falls back to its configured database or built-in articles.
+1. Create a MongoDB Atlas database and copy its connection URI.
+2. Create a Cloudinary account and find the cloud name, API key, and API secret in its dashboard.
+3. Copy `.env.example` to `.env.local` and set these values locally. Never commit `.env.local`.
+
+   - `MONGODB_URI`
+   - `AUTH_SECRET` — a random secret with at least 32 characters
+   - `ADMIN_EMAIL`, `ADMIN_PASSWORD` — used to create or reset the admin account; choose a 12–72 byte password
+   - `ADMIN_NAME` — optional display name for a newly created admin
+   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
+   - `NEXT_PUBLIC_SITE_URL` — for example, `https://www.devendratravels.in`
+   - `SMTP_EMAIL`, `SMTP_PASSWORD` — optional, for enquiry notifications
+
+4. Install dependencies and create the first administrator:
+
+   ```bash
+   npm install
+   npm run seed:admin
+   ```
+
+   The seed command creates the admin account or resets the password of the matching admin account. It will not modify an existing editor account. Use `ADMIN_EMAIL` and `ADMIN_PASSWORD` to sign in at `/admin/login`.
+5. In **Team members**, admins can create editor accounts, deactivate them, or reset their passwords. Editors can create, edit, publish, and schedule their own posts.
+
+### Deploying to Vercel
+
+Add the same required environment variables in **Vercel → Project → Settings → Environment Variables**, then redeploy. Run `npm run seed:admin` once from a local environment connected to the production MongoDB database to create the first administrator. Keep all secrets server-side; only `NEXT_PUBLIC_SITE_URL` is public.
+
+After deployment, submit `https://www.devendratravels.in/sitemap.xml` in Google Search Console.
+
+### Editorial workflow
+
+Sign in at `/admin/login`, choose **Write a post**, and complete the title, slug, content, category, SEO fields, and image alt text. Choose **Save draft**, **Publish**, or **Schedule**. Images are stored in Cloudinary, and the dashboard sanitizes article HTML before saving it.
 
 ---
 

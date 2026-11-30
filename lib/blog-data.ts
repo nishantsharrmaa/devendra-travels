@@ -11,7 +11,12 @@ export interface BlogPost {
     role: string;
   };
   image?: string;
+  imageAlt?: string;
   contentHtml?: string;
+  seoTitle?: string;
+  metaDescription?: string;
+  canonicalUrl?: string;
+  noIndex?: boolean;
   keywords: string[];
   relatedTourId?: number;
   content: {

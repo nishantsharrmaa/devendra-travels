@@ -1,31 +1,37 @@
 import mongoose from 'mongoose';
 
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/devendra_travels';
-
-let cached = (global as any).mongoose;
-
-if (!cached) {
-  cached = (global as any).mongoose = { conn: null, promise: null };
+interface MongooseCache {
+  connection: typeof mongoose | null;
+  promise: Promise<typeof mongoose> | null;
 }
 
-async function dbConnect() {
-  if (cached.conn) {
-    return cached.conn;
+declare global {
+  // eslint-disable-next-line no-var
+  var mongooseCache: MongooseCache | undefined;
+}
+
+const cache = globalThis.mongooseCache ?? { connection: null, promise: null };
+globalThis.mongooseCache = cache;
+
+export default async function dbConnect(): Promise<typeof mongoose> {
+  if (cache.connection) {
+    return cache.connection;
   }
 
-  if (!cached.promise) {
-    cached.promise = mongoose.connect(MONGODB_URI, {
-      serverSelectionTimeoutMS: 5000,
-    }).then((mongoose) => mongoose);
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    throw new Error('MONGODB_URI is required to connect to the blog database.');
+  }
+
+  if (!cache.promise) {
+    cache.promise = mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
   }
 
   try {
-    cached.conn = await cached.promise;
-    return cached.conn;
+    cache.connection = await cache.promise;
+    return cache.connection;
   } catch (error) {
-    cached.promise = null;
+    cache.promise = null;
     throw error;
   }
 }
-
-export default dbConnect;

@@ -27,51 +27,48 @@ const testimonials = [
 
 export default function Testimonials() {
   return (
-    <section className="py-28 bg-cream">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="text-center mb-16">
-          <p className="text-saffron-600 font-body font-medium tracking-widest uppercase text-sm mb-3">
+    <section aria-labelledby="testimonials-title" className="bg-cream py-16 sm:py-20 lg:py-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="mb-10 text-center sm:mb-14 lg:mb-16">
+          <p className="mb-3 text-sm font-medium uppercase tracking-widest text-saffron-700">
             Real Experiences
           </p>
-          <h2 className="font-display text-5xl font-bold text-earth-900 mb-4">
+          <h2 id="testimonials-title" className="font-display text-3xl font-bold text-earth-900 sm:text-4xl lg:text-5xl">
             What Our Travellers Say
           </h2>
-          <p className="font-body text-earth-600 text-lg max-w-xl mx-auto">
+          <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-earth-600 sm:text-lg">
             Don&apos;t just take our word for it — hear from the people who&apos;ve journeyed with us.
           </p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {testimonials.map((t) => (
-            <div
+            <article
               key={t.name}
-              className="bg-white rounded-3xl p-8 shadow-md hover:shadow-xl transition-shadow duration-300 border border-earth-100"
+              className="flex flex-col rounded-3xl border border-earth-100 bg-white p-6 shadow-md transition-shadow duration-300 hover:shadow-xl sm:p-8"
             >
-              {/* Stars */}
-              <div className="flex gap-1 mb-5">
+              <div aria-label={`${t.rating} out of 5 stars`} role="img" className="mb-5 flex gap-1">
                 {Array.from({ length: t.rating }).map((_, i) => (
-                  <span key={i} className="text-saffron-400 text-lg">★</span>
+                  <span key={i} aria-hidden="true" className="text-lg text-saffron-500">★</span>
                 ))}
               </div>
 
-              {/* Quote */}
-              <p className="font-body text-earth-700 leading-relaxed mb-6 text-sm italic">
-                &quot;{t.text}&quot;
-              </p>
+              <blockquote className="flex-1 text-sm leading-7 text-earth-700">
+                &ldquo;{t.text}&rdquo;
+              </blockquote>
 
-              {/* Author */}
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-saffron-400 to-earth-600 flex items-center justify-center text-white font-display font-bold">
+              <div className="mt-6 flex items-center gap-4 border-t border-earth-100 pt-5">
+                <div aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-saffron-400 to-earth-600 font-display font-bold text-white">
                   {t.initials}
                 </div>
-                <div>
-                  <div className="font-body font-semibold text-earth-900 text-sm">{t.name}</div>
-                  <div className="font-body text-earth-500 text-xs">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-earth-900">{t.name}</p>
+                  <p className="mt-1 text-xs text-earth-500">
                     {t.city} · {t.tour}
-                  </div>
+                  </p>
                 </div>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </div>

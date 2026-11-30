@@ -1,6 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+const tourOptions = [
+  "Agra Day Trip",
+  "Mathura & Vrindavan",
+  "Delhi Sightseeing",
+  "Haridwar & Rishikesh",
+  "Shimla Weekend",
+  "Golden Triangle",
+  "Himachal Paradise",
+  "Rajasthan Royale",
+  "Kedarnath & Badrinath",
+  "Char Dham Yatra",
+  "Custom Tour",
+];
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({
@@ -14,6 +28,13 @@ export default function ContactForm() {
   });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const selectedTour = new URLSearchParams(window.location.search).get("tour");
+    if (selectedTour && selectedTour.length <= 120) {
+      setFormData((current) => ({ ...current, tour: selectedTour }));
+    }
+  }, []);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -86,10 +107,11 @@ export default function ContactForm() {
       <form onSubmit={handleSubmit} className="space-y-5">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="font-body text-sm font-semibold text-earth-800 mb-1 block">
+            <label htmlFor="contact-name" className="font-body text-sm font-semibold text-earth-800 mb-1 block">
               Full Name *
             </label>
             <input
+              id="contact-name"
               type="text"
               name="name"
               value={formData.name}
@@ -100,10 +122,11 @@ export default function ContactForm() {
             />
           </div>
           <div>
-            <label className="font-body text-sm font-semibold text-earth-800 mb-1 block">
+            <label htmlFor="contact-phone" className="font-body text-sm font-semibold text-earth-800 mb-1 block">
               Phone *
             </label>
             <input
+              id="contact-phone"
               type="tel"
               name="phone"
               value={formData.phone}
@@ -116,10 +139,11 @@ export default function ContactForm() {
         </div>
 
         <div>
-          <label className="font-body text-sm font-semibold text-earth-800 mb-1 block">
+          <label htmlFor="contact-email" className="font-body text-sm font-semibold text-earth-800 mb-1 block">
             Email Address
           </label>
           <input
+            id="contact-email"
             type="email"
             name="email"
             value={formData.email}
@@ -130,32 +154,31 @@ export default function ContactForm() {
         </div>
 
         <div>
-          <label className="font-body text-sm font-semibold text-earth-800 mb-1 block">
+          <label htmlFor="contact-tour" className="font-body text-sm font-semibold text-earth-800 mb-1 block">
             Interested Tour Package
           </label>
           <select
+            id="contact-tour"
             name="tour"
             value={formData.tour}
             onChange={handleChange}
             className="w-full border border-earth-200 rounded-xl px-4 py-3 font-body text-sm focus:outline-none focus:ring-2 focus:ring-saffron-400 transition bg-white"
           >
             <option value="">Select a package (optional)</option>
-            <option>Golden Triangle</option>
-            <option>Himachal Paradise</option>
-            <option>Rajasthan Royale</option>
-            <option>Kerala Backwaters</option>
-            <option>Uttarakhand Pilgrimage</option>
-            <option>Goa Beaches</option>
-            <option>Custom Tour</option>
+            {formData.tour && !tourOptions.includes(formData.tour) && (
+              <option value={formData.tour}>{formData.tour}</option>
+            )}
+            {tourOptions.map((tour) => <option key={tour}>{tour}</option>)}
           </select>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="font-body text-sm font-semibold text-earth-800 mb-1 block">
+            <label htmlFor="contact-pickup" className="font-body text-sm font-semibold text-earth-800 mb-1 block">
               Pickup City / Address *
             </label>
             <input
+              id="contact-pickup"
               type="text"
               name="pickupLocation"
               value={formData.pickupLocation}
@@ -166,10 +189,11 @@ export default function ContactForm() {
             />
           </div>
           <div>
-            <label className="font-body text-sm font-semibold text-earth-800 mb-1 block">
+            <label htmlFor="contact-passengers" className="font-body text-sm font-semibold text-earth-800 mb-1 block">
               Passengers *
             </label>
             <input
+              id="contact-passengers"
               type="number"
               name="passengers"
               value={formData.passengers}
@@ -183,10 +207,11 @@ export default function ContactForm() {
         </div>
 
         <div>
-          <label className="font-body text-sm font-semibold text-earth-800 mb-1 block">
+          <label htmlFor="contact-message" className="font-body text-sm font-semibold text-earth-800 mb-1 block">
             Message
           </label>
           <textarea
+            id="contact-message"
             name="message"
             value={formData.message}
             onChange={handleChange}
