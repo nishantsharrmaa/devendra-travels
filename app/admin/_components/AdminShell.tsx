@@ -22,6 +22,7 @@ export default function AdminShell({
         <nav aria-label="Admin navigation" className="flex gap-2 overflow-x-auto md:flex-col">
           <Link className="rounded-lg px-3 py-2 text-sm hover:bg-white/10" href="/admin">Overview</Link>
           <Link className="rounded-lg px-3 py-2 text-sm hover:bg-white/10" href="/admin/posts">All posts</Link>
+          <Link className="rounded-lg px-3 py-2 text-sm hover:bg-white/10" href="/admin/seo">SEO tools</Link>
           <Link className="rounded-lg bg-saffron-500 px-3 py-2 text-sm font-semibold text-white hover:bg-saffron-600" href="/admin/posts/new">Write a post</Link>
           {user.role === 'admin' && (
             <Link className="rounded-lg px-3 py-2 text-sm hover:bg-white/10" href="/admin/enquiries">Enquiries</Link>

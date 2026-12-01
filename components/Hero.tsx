@@ -75,12 +75,12 @@ export default function Hero() {
           <div aria-hidden="true" className="absolute -inset-3 rotate-3 rounded-[2rem] bg-gradient-to-br from-saffron-400/70 to-saffron-700/40 sm:-inset-4" />
           <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] border border-white/20 bg-earth-700 shadow-2xl shadow-black/30">
             <Image
-              src="/father-photo.jpg"
-              alt="Devendra Sharma, local tour guide at Devendra Travels"
+              src="/car-photo.jpg"
+              alt="Comfortable private vehicle for tours and taxi travel with Devendra Travels"
               fill
               priority
               sizes="(max-width: 1023px) 90vw, 42vw"
-              className="object-cover object-top"
+              className="object-contain object-center bg-white"
             />
             <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-earth-900/90 via-transparent to-earth-900/5" />
             <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-7">
