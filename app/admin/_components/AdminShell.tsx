@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { SessionUser } from '@/lib/session';
 import LogoutButton from './LogoutButton';
+import AdminNavigation from './AdminNavigation';
 
 export default function AdminShell({
   user,
@@ -19,18 +20,7 @@ export default function AdminShell({
             <span className="text-xs text-earth-300">Devendra Travels</span>
           </span>
         </Link>
-        <nav aria-label="Admin navigation" className="flex gap-2 overflow-x-auto md:flex-col">
-          <Link className="rounded-lg px-3 py-2 text-sm hover:bg-white/10" href="/admin">Overview</Link>
-          <Link className="rounded-lg px-3 py-2 text-sm hover:bg-white/10" href="/admin/posts">All posts</Link>
-          <Link className="rounded-lg px-3 py-2 text-sm hover:bg-white/10" href="/admin/seo">SEO tools</Link>
-          <Link className="rounded-lg bg-saffron-500 px-3 py-2 text-sm font-semibold text-white hover:bg-saffron-600" href="/admin/posts/new">Write a post</Link>
-          {user.role === 'admin' && (
-            <Link className="rounded-lg px-3 py-2 text-sm hover:bg-white/10" href="/admin/enquiries">Enquiries</Link>
-          )}
-          {user.role === 'admin' && (
-            <Link className="rounded-lg px-3 py-2 text-sm hover:bg-white/10" href="/admin/users">Team members</Link>
-          )}
-        </nav>
+        <AdminNavigation isAdmin={user.role === 'admin'} />
         <div className="mt-5 flex items-center justify-between border-t border-white/15 pt-4 md:mt-10 md:block">
           <div className="text-sm">
             <p className="font-semibold">{user.name}</p>
