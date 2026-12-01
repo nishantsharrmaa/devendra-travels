@@ -6,6 +6,6 @@ export const CONTACT_INFO = {
   email: "nishantsharma22787@gmail.com",
   address: "Muradnagar, Ghaziabad, Uttar Pradesh, India",
   hours: "Mon – sun: 24 hours",
-  facebook: "https://www.facebook.com/devendratravels",
-  instagram: "https://www.instagram.com/devendratravels",
+  facebook: "https://www.facebook.com/davendersharma.davendersharma.3",
+  instagram: "https://www.instagram.com/devendersharma9897?avpt=MWU4enhnazc1emd0OQ==",
 };
